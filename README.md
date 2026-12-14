@@ -1,97 +1,30 @@
-# Gestion des ventes : circuit de validation des demandes de remise
+# Power Automate : flux
 
-Projet individuel du module ERP (IGL5). Auteure : **Chaima Harzi**.
+Les 3 flux cloud font partie de la solution « Gestion Vente » (export dans `/nav/GestionVente_solution.zip`).
+Ils envoient leurs emails avec l'action **« Envoyer une notification par e-mail (V3) »**.
 
-## 1. Présentation du projet
+| Flux | Déclencheur | Rôle | État |
+|---|---|---|---|
+| Alerte demande en attente | Dataverse : ligne ajoutée ou modifiée, filtre `gv_statut eq 122870001` (En attente) | Envoie un email au manager commercial pour qu'il traite la demande | Testé ✅ |
+| Reponse demande de remise | Dataverse : ligne modifiée, filtre `gv_statut eq 122870002 or gv_statut eq 122870003` (Approuvée ou Refusée) | Recherche le propriétaire de la demande dans **Utilisateurs** et envoie la décision par email au commercial | Testé ✅ |
+| Relance clients | Planifié : tous les jours à 09:00 | Liste les demandes **Approuvées** dont la date de décision date de plus de 7 jours, puis, pour chacune (boucle), envoie une relance par email à son propriétaire | Testé ✅ |
 
-Dans une équipe commerciale, un commercial veut parfois accorder une remise à un client sur un devis.
-Au-delà d'un certain niveau, cette remise doit être validée par le manager commercial.
+## Détail des flux
 
-La solution permet :
+### 1. Alerte demande en attente (flux de notification)
+1. Déclencheur Dataverse sur la table `gv_demandederemise`, filtré sur le statut « En attente ».
+2. Envoi d'un email au manager commercial avec le client, le montant du devis, le pourcentage et le motif.
 
-- au **Commercial** de créer une demande de remise (client, montant du devis, pourcentage, motif) et de suivre son statut ;
-- au **Manager commercial** d'approuver ou de refuser la demande ;
-- d'**automatiser** les notifications, l'approbation et les relances avec Power Automate.
+### 2. Reponse demande de remise (flux du circuit de validation)
+1. Déclencheur Dataverse filtré sur les statuts « Approuvée » et « Refusée ».
+2. Recherche du commercial (propriétaire de la demande) dans la table **Utilisateurs**.
+3. Envoi d'un email au commercial avec la décision.
 
-Cycle de vie d'une demande : `Brouillon` → `En attente` → `Approuvée` ou `Refusée`.
+### 3. Relance clients (flux planifié)
+1. Récurrence quotidienne à 09:00.
+2. Liste des demandes au statut « Approuvée » dont la date de décision est antérieure à 7 jours.
+3. Boucle « Appliquer à chacun » : envoi d'un email de relance au propriétaire de chaque demande.
 
-## 2. Architecture de la solution
+## Captures
 
-```mermaid
-flowchart LR
-    U1[Commercial] --> APP
-    U2[Manager commercial] --> APP
-    APP["Application Power Apps<br/>« Gestion Ventes »"] <--> DV[("ERP : Dynamics 365 Sales<br/>Dataverse<br/>solution « Gestion Vente »")]
-    DV -- "événement : demande en attente" --> F1["Flux « Alerte demande en attente »"]
-    F1 --> MAIL[Email / Teams au manager]
-    DV -- "décision du manager" --> F2["Flux « Reponse demande de remise »"]
-    F2 --> MAIL2[Email au commercial]
-    SCHED[Planification] --> F3["Flux « Relance clients »"]
-    F3 --> DV
-```
-
-> **Choix technique :** l'ERP utilisé est Dynamics 365 Sales (environnement d'essai sur Dataverse),
-> successeur de Dynamics NAV dans l'écosystème Microsoft. Les objets personnalisés (table, formulaire,
-> rôles, vues) sont regroupés dans la solution **« Gestion Vente »** (préfixe éditeur `gv_`).
-
-### Objets personnalisés
-
-| Objet | Type | Rôle |
-|---|---|---|
-| `gv_demandederemise` | Table | Demande de remise : Client (lien vers Compte), Montant du devis, Pourcentage de remise, Motif, Statut, Date de décision |
-| Formulaire principal « Demande de remise » | Formulaire (page) | Saisie et consultation d'une demande |
-| Gestion Ventes | Application pilotée par modèle | Application métier des commerciaux et managers |
-| Commercial / Manager commercial | Rôles de sécurité | Droits différents selon le profil |
-
-Valeurs du choix **Statut** : Brouillon (122870000), En attente (122870001), Approuvée (122870002), Refusée (122870003).
-
-## 3. Contenu du dépôt
-
-| Dossier | Contenu |
-|---|---|
-| [`/docs`](docs) | Cahier des charges, diagrammes (cas d'utilisation, BPMN), guide utilisateur |
-| [`/nav`](nav) | Export de la solution ERP « Gestion Vente » (.zip) et description des objets |
-| [`/powerapps`](powerapps) | Application exportée et captures d'écran |
-| [`/powerautomate`](powerautomate) | Flux exportés (.zip) et description de chaque flux |
-| [`/rapport`](rapport) | Rapport final (PDF) |
-| [`/presentation`](presentation) | Support de soutenance et lien vers la vidéo de démonstration |
-
-## 4. Installation et import
-
-1. Créer un environnement Power Platform avec Dataverse (environnement d'essai ou de développement).
-2. Ouvrir https://make.powerapps.com → choisir l'environnement → **Solutions** → **Importer une solution**.
-3. Sélectionner le fichier `nav/GestionVente_solution.zip` puis suivre l'assistant.
-4. Après l'import : **Publier toutes les personnalisations**.
-5. Activer les flux de la solution (Power Automate → **Mes flux** / **Solutions**) et reconnecter les connexions (Dataverse, Outlook).
-6. Affecter les rôles de sécurité **Commercial** et **Manager commercial** aux utilisateurs de démonstration.
-
-## 5. Comptes et rôles de démonstration
-
-Toutes les données sont **fictives**.
-
-| Rôle | Ce qu'il peut faire |
-|---|---|
-| Commercial | Créer, modifier, consulter et supprimer ses demandes de remise ; voir le statut |
-| Manager commercial | Consulter toutes les demandes, approuver ou refuser |
-
-_Les comptes de démonstration (adresses du tenant d'essai) seront ajoutés ici._
-
-## 6. Captures d'écran
-
-**Application « Gestion Ventes » : liste des demandes**
-
-![Application Gestion Ventes](powerapps/captures/app-gestion-ventes-demande-test.jpg)
-
-**Formulaire d'une demande de remise**
-
-![Formulaire de demande de remise](powerapps/captures/formulaire-demande-de-remise.jpg)
-
-**Vue du rôle Manager commercial**
-
-![Rôle Manager commercial](powerapps/captures/role-manager-commercial-demande-de-remise.jpg)
-
-## 7. Suivi du projet
-
-Le suivi se fait dans GitHub Projects : **« Suivi du projet - Gestion des ventes »**
-(colonnes 📌 Backlog, 📝 À faire, 🔄 En cours, 👀 En revue, ✅ Terminé), avec une Issue par tâche.
-Chaque fonctionnalité est développée dans sa propre branche et fusionnée par Pull Request.
+Placer les captures de chaque flux dans `captures/` : vue d'ensemble du flux et historique d'une exécution réussie.
