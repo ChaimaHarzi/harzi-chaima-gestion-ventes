@@ -58,7 +58,8 @@ Valeurs du choix **Statut** : Brouillon (122870000), En attente (122870001), App
 
 ## 4. Installation et import
 
-1. Créer un environnement Power Platform avec Dataverse (environnement d'essai ou de développement).
+1. Disposer d'un environnement Power Platform avec Dataverse **et Dynamics 365 Sales** (par exemple un environnement d'essai Dynamics 365 Sales).
+   La solution dépend de solutions gérées de Dynamics 365 Sales (`msdynce_Sales`, `msdynce_AppCommon`, `msdynce_ProductManagement`…), car la demande de remise est liée à la table **Compte**.
 2. Ouvrir https://make.powerapps.com → choisir l'environnement → **Solutions** → **Importer une solution**.
 3. Sélectionner le fichier `nav/GestionVente_solution.zip` puis suivre l'assistant.
 4. Après l'import : **Publier toutes les personnalisations**.
@@ -90,7 +91,12 @@ _Les comptes de démonstration (adresses du tenant d'essai) seront ajoutés ici.
 
 ![Rôle Manager commercial](powerapps/captures/role-manager-commercial-demande-de-remise.jpg)
 
-## 7. Suivi du projet
+## 7. Ressources externes utilisées
+
+- Documentation Microsoft Learn : Power Apps (applications pilotées par modèle), Dataverse, Power Automate
+- _Ajouter ici tout tutoriel ou modèle utilisé._
+
+## 8. Suivi du projet
 
 Le suivi se fait dans GitHub Projects : **« Suivi du projet - Gestion des ventes »**
 (colonnes 📌 Backlog, 📝 À faire, 🔄 En cours, 👀 En revue, ✅ Terminé), avec une Issue par tâche.
