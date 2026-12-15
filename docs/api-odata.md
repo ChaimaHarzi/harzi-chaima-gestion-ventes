@@ -44,6 +44,3 @@ https://orgb54e6c45.crm4.dynamics.com/api/data/v9.2/gv_journaldecisions?$select=
 | 122870002 | Approuvée |
 | 122870003 | Refusée |
 
-## Captures
-
-Les captures des réponses JSON sont dans `captures/` (odata-demandes.png, odata-approuvees.png, odata-journal.png, odata-endpoint.png).
