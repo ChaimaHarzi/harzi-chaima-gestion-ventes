@@ -96,12 +96,4 @@ la comptabilité, la gestion des stocks.
 - Guide utilisateur
 - Rapport final, présentation et vidéo de démonstration
 
-## 9. Planning
 
-| Étape | Date |
-|---|---|
-| Analyse, cahier des charges, modélisation | 13/12/2026 |
-| Tables, application, rôles, flux | 13–14/12/2026 |
-| Fonctionnalités avancées (approbation 3 niveaux, journal, boutons, état, API) | 14/12/2026 |
-| Documentation, rapport, présentation | 14–15/12/2026 |
-| Remise du projet | 15/12/2026 |
